@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>CampusXchange – College‑Only Marketplace</title>
+  <meta name="description" content="A decentralized, college‑only marketplace for buying/selling used gadgets, books, notes, and essentials with verified student access, chat, negotiation bot, filters, ratings, and recommendations." />
+  <style>
+    :root {
+      --bg: #0b1020;           /* deep navy */
+      --panel: #121833;
+      --muted: #9aa4bf;
+      --text: #e6ebff;
+      --brand: #7c9bff;        /* soft indigo */
+      --brand-2: #7affe0;      /* aqua accent */
+      --success: #34d399;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --chip: #1a2144;
+      --shadow: 0 10px 30px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.04);
+      --radius-xl: 20px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 8px;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      color: var(--text); background: radial-gradient(1000px 800px at 80% -10%, rgba(124,155,255,.25), transparent 60%),
+                          radial-gradient(1000px 800px at -20% -30%, rgba(122,255,224,.18), transparent 60%), var(--bg);
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+    header {
+      position: sticky; top: 0; z-index: 40; backdrop-filter: blur(10px);
+      background: linear-gradient(180deg, rgba(11,16,32,.9), rgba(11,16,32,.75));
+      border-bottom: 1px solid rgba(255,255,255,.06);
+    }
+    .nav { display:flex; align-items:center; gap:16px; padding: 14px 24px; }
+    .logo { display:flex; align-items:center; gap:10px; font-weight: 800; letter-spacing:.3px; }
+    .logo-badge { width: 34px; height: 34px; border-radius: 10px; display:grid; place-items:center; font-weight:900;
+      background: linear-gradient(135deg, var(--brand), var(--brand-2)); color:#081224; box-shadow: var(--shadow); }
+
+    .navlinks { display:flex; gap:14px; margin-left: 24px; }
+    .navlinks a { padding: 8px 12px; border-radius: 10px; color: var(--muted); }
+    .navlinks a.active, .navlinks a:hover { color: var(--text); background: rgba(124,155,255,.15); }
+
+    .nav-actions { margin-left:auto; display:flex; gap:10px; align-items:center; }
+    .btn { background: linear-gradient(180deg, #1b2350, #12183a); color: var(--text); border:1px solid rgba(255,255,255,.06);
+           padding:10px 14px; border-radius: 12px; cursor: pointer; box-shadow: var(--shadow); font-weight: 600; }
+    .btn:hover { filter: brightness(1.05); }
+    .btn.ghost { background: #0f1533; color: var(--muted); }
+    .btn.brand { background: linear-gradient(135deg, var(--brand), var(--brand-2)); color:#081224; }
+
+    /* Hero */
+    .hero { display:grid; grid-template-columns: 1.1fr .9fr; gap:20px; align-items:center; padding: 28px 24px 10px; }
+    .hero h1 { font-size: clamp(24px, 4vw, 40px); margin:0 0 8px; }
+    .hero p { color: var(--muted); margin:0 0 16px; }
+    .hero-card { background: linear-gradient(180deg, #0f1533, #0b112b); border:1px solid rgba(255,255,255,.08);
+                 padding: 20px; border-radius: var(--radius-xl); box-shadow: var(--shadow); }
+
+    .chips { display:flex; gap:10px; flex-wrap:wrap; }
+    .chip { background: var(--chip); border:1px solid rgba(255,255,255,.06); color: var(--muted); padding:8px 10px; border-radius: 999px; font-size: 12px; }
+
+    .searchbar { display:flex; gap:10px; margin-top:16px; }
+    .searchbar input { flex:1; padding:12px 14px; border-radius: 12px; border:1px solid rgba(255,255,255,.08); background:#0b122e; color: var(--text); }
+    .searchbar .btn { white-space:nowrap; }
+
+    /* Layout */
+    .layout { display:grid; grid-template-columns: 260px 1fr; gap:18px; padding: 18px 24px 90px; }
+
+    /* Filters */
+    .panel { background: var(--panel); border:1px solid rgba(255,255,255,.06); border-radius: var(--radius-xl); box-shadow: var(--shadow); }
+    .panel h3 { margin:0; padding:16px 16px 0; font-size: 16px; }
+    .filter-group { padding: 12px 16px; border-top:1px solid rgba(255,255,255,.06); }
+    .stack { display:grid; gap:10px; }
+    .row { display:flex; align-items:center; justify-content:space-between; gap:10px; }
+    .muted { color: var(--muted); font-size: 13px; }
+    label { font-size: 14px; }
+    input[type="checkbox"] { width:16px; height:16px; }
+    select, input[type="number"], input[type="range"] { width:100%; padding:10px; background:#0b122e; color:var(--text); border:1px solid rgba(255,255,255,.08); border-radius: 10px; }
+
+    /* Products grid */
+    .toolbar { display:flex; align-items:center; justify-content: space-between; padding: 10px 2px 6px; }
+    .grid { display:grid; grid-template-columns: repeat(3, 1fr); gap:16px; }
+    .card { background: linear-gradient(180deg, #0f1536, #0c132f); border:1px solid rgba(255,255,255,.06); border-radius: var(--radius-lg); overflow:hidden; box-shadow: var(--shadow); position:relative; }
+    .thumb { background: #0b122e; aspect-ratio: 4 / 3; display:grid; place-items:center; color: var(--muted); font-size: 13px; border-bottom: 1px solid rgba(255,255,255,.06); }
+    .content { padding: 12px; display:grid; gap:8px; }
+    .price { font-weight:800; font-size: 18px; }
+    .title { font-weight:700; }
+    .meta { display:flex; justify-content: space-between; align-items:center; color: var(--muted); font-size:12px; }
+    .actions { display:flex; gap:8px; }
+
+    /* Ratings */
+    .stars { display:inline-flex; gap:2px; cursor:pointer; }
+    .star { width:18px; height:18px; mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>') center / contain no-repeat; -webkit-mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>') center / contain no-repeat; background: #2a335f; }
+    .star.filled { background: linear-gradient(135deg, var(--brand), var(--brand-2)); }
+
+    /* Drawers/Modals */
+    dialog { border:none; background: #0b112b; color: var(--text); border-radius: var(--radius-xl); width:min(680px, 94vw); box-shadow: var(--shadow); }
+    dialog::backdrop { backdrop-filter: blur(8px); background: rgba(3,6,20,.55); }
+    .dialog-header { display:flex; justify-content: space-between; align-items:center; padding: 12px 16px; border-bottom:1px solid rgba(255,255,255,.06); }
+    .dialog-body { padding: 16px; display:grid; gap:14px; }
+    .close-x { cursor:pointer; font-weight:700; color: var(--muted); }
+
+    /* Chat */
+    .chat { display:grid; grid-template-rows: 1fr auto; height: 320px; border:1px solid rgba(255,255,255,.06); border-radius: var(--radius-lg); overflow:hidden; }
+    .chat-log { padding: 12px; overflow:auto; display:grid; gap:8px; background:#0a1028; }
+    .bubble { max-width: 80%; padding:10px 12px; border-radius: 14px; }
+    .bubble.me { background: linear-gradient(135deg, var(--brand), var(--brand-2)); color:#081224; justify-self: end; }
+    .bubble.them { background:#141b3d; color: var(--text); justify-self: start; }
+    .chat-input { display:flex; gap:8px; padding: 10px; background:#0b122e; }
+    .chat-input input { flex:1; padding:10px; border-radius: 10px; border:1px solid rgba(255,255,255,.08); background:#07102a; color: var(--text); }
+
+    /* Footer */
+    footer { padding: 28px 24px; color: var(--muted); border-top:1px solid rgba(255,255,255,.06); background: #0a0f22; }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .hero { grid-template-columns: 1fr; }
+      .layout { grid-template-columns: 1fr; }
+      .grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .grid { grid-template-columns: 1fr; }
+      .navlinks { display:none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav container">
+      <div class="logo">
+        <div class="logo-badge">CX</div>
+        <div>CampusXchange</div>
+      </div>
+      <nav class="navlinks">
+        <a class="active" href="#">Marketplace</a>
+        <a href="#" onclick="openSell()">Sell</a>
+        <a href="#" onclick="openMessages()">Messages</a>
+        <a href="#" onclick="openHowItWorks()">How it works</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="btn ghost" onclick="openVerify()" id="verifyBtn">Verify Student</button>
+        <button class="btn brand" onclick="openSell()">+ List Item</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-card">
+        <h1>Buy & sell within your campus — private, verified, and fast.</h1>
+        <p>Only verified students can join. Trade gadgets, textbooks, handwritten notes, and daily essentials with escrow‑ready checkout, in‑app chat, and a negotiation bot.</p>
+        <div class="chips">
+          <span class="chip">Verified .edu / college email</span>
+          <span class="chip">On‑campus only listings</span>
+          <span class="chip">Negotiation bot</span>
+          <span class="chip">Ratings & reviews</span>
+          <span class="chip">Smart recommendations</span>
+        </div>
+        <div class="searchbar">
+          <input id="q" placeholder="Search for 'iPad', 'CSE notes', 'scientific calculator'…" oninput="renderProducts()" />
+          <button class="btn" onclick="renderProducts()">Search</button>
+        </div>
+      </div>
+      <div class="hero-card">
+        <div class="row"><div class="muted">Your trust score</div> <div id="trustScore" class="price">—</div></div>
+        <div class="muted">Complete your student verification and first trade to unlock higher limits and faster payouts via campus escrow.</div>
+        <div style="height:12px"></div>
+        <div class="row">
+          <button class="btn brand" onclick="openVerify()">Verify now</button>
+          <button class="btn ghost" onclick="openHowItWorks()">Learn more</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Layout -->
+    <section class="layout">
+      <!-- Filters -->
+      <aside class="panel">
+        <h3>Filters</h3>
+        <div class="filter-group">
+          <div class="stack">
+            <label>Category</label>
+            <select id="fCategory" onchange="renderProducts()">
+              <option value="all">All</option>
+              <option>Gadgets</option>
+              <option>Books</option>
+              <option>Notes</option>
+              <option>Essentials</option>
+            </select>
+          </div>
+        </div>
+        <div class="filter-group">
+          <div class="stack">
+            <label>Max price (₹)</label>
+            <input type="range" id="fPrice" min="0" max="30000" step="500" value="30000" oninput="fPriceVal.textContent=this.value; renderProducts()"> 
+            <div class="row"><span class="muted">0</span><strong id="fPriceVal">30000</strong></div>
+          </div>
+        </div>
+        <div class="filter-group">
+          <div class="stack">
+            <label>Condition</label>
+            <select id="fCondition" onchange="renderProducts()">
+              <option value="all">Any</option>
+              <option>Like New</option>
+              <option>Good</option>
+              <option>Fair</option>
+            </select>
+          </div>
+        </div>
+        <div class="filter-group">
+          <div class="stack">
+            <label>Seller rating (min)</label>
+            <select id="fRating" onchange="renderProducts()">
+              <option value="0">Any</option>
+              <option value="3">3★</option>
+              <option value="4">4★</option>
+              <option value="4.5">4.5★</option>
+            </select>
+          </div>
+        </div>
+        <div class="filter-group">
+          <div class="row">
+            <label class="muted">Show only my campus</label>
+            <input type="checkbox" id="fCampus" checked onchange="renderProducts()" />
+          </div>
+        </div>
+        <div class="filter-group">
+          <label>Sort by</label>
+          <select id="fSort" onchange="renderProducts()">
+            <option value="reco">Recommended</option>
+            <option value="priceAsc">Price ↑</option>
+            <option value="priceDesc">Price ↓</option>
+            <option value="new">Newest</option>
+          </select>
+        </div>
+      </aside>
+
+      <!-- Products -->
+      <section>
+        <div class="toolbar">
+          <div class="muted"><span id="count">0</span> results</div>
+          <div class="row" style="gap:8px">
+            <button class="btn" onclick="openSell()">+ List item</button>
+            <button class="btn ghost" onclick="openMessages()">Open messages</button>
+          </div>
+        </div>
+        <div class="grid" id="grid"></div>
+      </section>
+    </section>
+  </main>
+
+  <footer class="container">
+    <div>© <span id="year"></span> CampusXchange — College‑only marketplace • <a href="#" onclick="openHowItWorks()">Privacy</a> • <a href="#" onclick="openHowItWorks()">Terms</a></div>
+  </footer>
+
+  <!-- Product Detail / Chat Dialog -->
+  <dialog id="productDialog">
+    <div class="dialog-header">
+      <strong id="pTitle">Item</strong>
+      <span class="close-x" onclick="closeDialog('productDialog')">✕</span>
+    </div>
+    <div class="dialog-body" id="pBody">
+      <!-- injected dynamically -->
+    </div>
+  </dialog>
+
+  <!-- Sell Dialog -->
+  <dialog id="sellDialog">
+    <div class="dialog-header">
+      <strong>List an item</strong>
+      <span class="close-x" onclick="closeDialog('sellDialog')">✕</span>
+    </div>
+    <div class="dialog-body">
+      <div class="stack">
+        <label>Title</label>
+        <input id="sTitle" placeholder="Eg. Casio fx-991ES Plus" />
+        <label>Price (₹)</label>
+        <input id="sPrice" type="number" min="0" step="50" />
+        <label>Category</label>
+        <select id="sCat"><option>Gadgets</option><option>Books</option><option>Notes</option><option>Essentials</option></select>
+        <label>Condition</label>
+        <select id="sCond"><option>Like New</option><option>Good</option><option>Fair</option></select>
+        <label>Description</label>
+        <textarea id="sDesc" rows="3" placeholder="Add helpful details…" style="width:100%; padding:10px; border-radius:10px; background:#0b122e; color:var(--text); border:1px solid rgba(255,255,255,.08)"></textarea>
+        <label>Photo</label>
+        <input id="sPhoto" type="file" accept="image/*" onchange="previewPhoto(event)" />
+        <img id="sPreview" style="display:none; max-width:100%; border-radius:12px; border:1px solid rgba(255,255,255,.06)"/>
+        <button class="btn brand" onclick="createListing()">Publish</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Verify Dialog -->
+  <dialog id="verifyDialog">
+    <div class="dialog-header">
+      <strong>Verify student</strong>
+      <span class="close-x" onclick="closeDialog('verifyDialog')">✕</span>
+    </div>
+    <div class="dialog-body">
+      <div class="stack">
+        <div class="muted">Enter your college email to unlock the marketplace. Example: name@college.edu / name@nitdgp.ac.in</div>
+        <label>Email</label>
+        <input id="vEmail" placeholder="you@college.edu" />
+        <button class="btn brand" onclick="verifyStudent()">Send verification</button>
+        <div class="muted">Demo only: we validate format and store a signed‑in session in localStorage. Replace with your auth provider (eg. Firebase) and domain whitelist.</div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- How It Works Dialog -->
+  <dialog id="howDialog">
+    <div class="dialog-header">
+      <strong>How CampusXchange works</strong>
+      <span class="close-x" onclick="closeDialog('howDialog')">✕</span>
+    </div>
+    <div class="dialog-body">
+      <ul>
+        <li>Only verified students can list or buy. Use college email domains; add SSO later.</li>
+        <li>In‑app messages keep phone numbers private until you choose to share.</li>
+        <li>Negotiation bot proposes fair counter‑offers using list/market prices and constraints.</li>
+        <li>Escrow‑ready checkout: integrate on‑chain (testnet) or UPI hold with smart contract/escrow service.</li>
+        <li>Ratings build trust; repeated trades increase trust score.</li>
+      </ul>
+      <div class="muted">This demo is front‑end only. Replace marked hooks with real services (Auth, DB, Storage, Payments, WebSocket).</div>
+    </div>
+  </dialog>
+
+  <script>
+    // --------------------------- Demo Data ---------------------------
+    const db = JSON.parse(localStorage.getItem('cx_db')||'null') || {
+      user: null, // {email, name, verified}
+      sellers: {
+        's1': { id:'s1', name:'Aarav M.', rating:4.6, campus:'IIT KGP' },
+        's2': { id:'s2', name:'Diya S.', rating:4.9, campus:'IIT KGP' },
+        's3': { id:'s3', name:'Rahul K.', rating:4.2, campus:'IIT KGP' }
+      },
+      products: [
+        { id:'p1', title:'Casio fx‑991ES Plus Calculator', price:1300, category:'Gadgets', condition:'Good', campus:'IIT KGP', seller:'s1', rating:4.7, created: Date.now()-1000*60*60*24*1, desc:'Lightly used, ideal for JEE/GATE. Includes cover.' },
+        { id:'p2', title:'Operating Systems by Galvin (8e)', price:550, category:'Books', condition:'Like New', campus:'IIT KGP', seller:'s2', rating:4.9, created: Date.now()-1000*60*60*24*2, desc:'No highlights. Clean copy.' },
+        { id:'p3', title:'CSE Sem‑3 Handwritten Notes (DSA)', price:399, category:'Notes', condition:'Like New', campus:'IIT KGP', seller:'s3', rating:4.3, created: Date.now()-1000*60*60*6, desc:'Neat A4 scans + index.' },
+        { id:'p4', title:'Mi Power Bank 20000mAh', price:1200, category:'Essentials', condition:'Fair', campus:'IIT KGP', seller:'s1', rating:4.7, created: Date.now()-1000*60*60*72, desc:'Holds charge well.' },
+        { id:'p5', title:'iPad 9th Gen 64GB + Pencil', price:21000, category:'Gadgets', condition:'Good', campus:'IIT KGP', seller:'s2', rating:4.9, created: Date.now()-1000*60*60*12, desc:'Great for notes. Pencil (1st gen) included.' },
+        { id:'p6', title:'Engineering Mechanics – Hibbeler', price:450, category:'Books', condition:'Good', campus:'IIT KGP', seller:'s3', rating:4.2, created: Date.now()-1000*60*60*200, desc:'Some underlines.' }
+      ],
+      chats: { /* [productId]: [ {who:'me'|'them', text, ts} ] */ },
+      ratings: { /* sellerId: [numbers] */ }
+    };
+
+    function save() { localStorage.setItem('cx_db', JSON.stringify(db)); }
+
+    // --------------------------- Utilities ---------------------------
+    const $ = (s, el=document) => el.querySelector(s);
+    const $$ = (s, el=document) => Array.from(el.querySelectorAll(s));
+
+    function openDialog(id) { const d = document.getElementById(id); d.showModal(); }
+    function closeDialog(id) { const d = document.getElementById(id); d.close(); }
+
+    function openSell(){ openDialog('sellDialog'); }
+    function openVerify(){ openDialog('verifyDialog'); }
+    function openMessages(){ alert('Open any product and use the in‑app chat. (WebSocket placeholder)'); }
+    function openHowItWorks(){ openDialog('howDialog'); }
+
+    // --------------------------- Auth (Demo) ---------------------------
+    function verifyStudent(){
+      const email = $('#vEmail').value.trim();
+      const ok = /@([a-z0-9-]+\.)?(edu|ac|ac\.in|edu\.in|ii?it|nit|iisc)\.[a-z.]+$/i.test(email) || /@([a-z0-9-]+\.)?iitkgp\.ac\.in$/i.test(email);
+      if(!ok){ alert('Use your college/edu email. Example: name@college.edu or name@iitkgp.ac.in'); return; }
+      db.user = { email, name: email.split('@')[0], verified: true };
+      save();
+      updateAuthUI();
+      closeDialog('verifyDialog');
+      alert('Verification simulated. Replace with real email OTP/SSO.');
+    }
+
+    function updateAuthUI(){
+      const btn = document.getElementById('verifyBtn');
+      if(db.user?.verified){
+        btn.textContent = db.user.email;
+        btn.classList.add('ghost');
+        $('#trustScore').textContent = (4.2 + Math.random()*0.8).toFixed(1) + ' ★';
+      } else { $('#trustScore').textContent = '—'; }
+    }
+
+    // --------------------------- Listing ---------------------------
+    function previewPhoto(e){
+      const file = e.target.files?.[0]; if(!file) return;
+      const url = URL.createObjectURL(file);
+      const img = document.getElementById('sPreview');
+      img.src = url; img.style.display = 'block';
+    }
+
+    function createListing(){
+      if(!db.user?.verified){ alert('Verify student to list items.'); return; }
+      const title = $('#sTitle').value.trim();
+      const price = +$('#sPrice').value;
+      const category = $('#sCat').value; const condition = $('#sCond').value; const desc = $('#sDesc').value.trim();
+      if(!title || !price){ alert('Title and price are required.'); return; }
+      const id = 'p' + Math.random().toString(36).slice(2,8);
+      const seller = Object.values(db.sellers)[Math.floor(Math.random()*3)].id; // demo: random seller from pool
+      db.products.unshift({ id, title, price, category, condition, campus:'IIT KGP', seller, rating:4.5, created: Date.now(), desc });
+      save();
+      renderProducts();
+      closeDialog('sellDialog');
+    }
+
+    // --------------------------- Product Card / Detail ---------------------------
+    function productCard(p){
+      const s = db.sellers[p.seller];
+      return `<div class="card">
+        <div class="thumb">Image placeholder</div>
+        <div class="content">
+          <div class="title">${p.title}</div>
+          <div class="row"><div class="price">₹${p.price.toLocaleString('en-IN')}</div><div class="muted">${p.condition}</div></div>
+          <div class="meta"><span>${p.category} • ${p.campus}</span><span>${s.name} • ${s.rating.toFixed(1)}★</span></div>
+          <div class="actions">
+            <button class="btn" onclick="openProduct('${p.id}')">View</button>
+            <button class="btn ghost" onclick="openChat('${p.id}')">Chat</button>
+          </div>
+        </div>
+      </div>`
+    }
+
+    function openProduct(id){
+      const p = db.products.find(x=>x.id===id); const s = db.sellers[p.seller];
+      $('#pTitle').textContent = p.title;
+      const body = `
+        <div class="row" style="align-items:start; gap:16px">
+          <div style="flex:1">
+            <div class="thumb" style="border-radius:12px">Image placeholder</div>
+            <div class="muted" style="margin-top:8px">${p.condition} • Listed ${timeAgo(p.created)}</div>
+            <div style="margin-top:8px">${escapeHTML(p.desc)}</div>
+            <div style="margin-top:8px">
+              <strong>Similar items</strong>
+              <div id="reco" class="chips"></div>
+            </div>
+          </div>
+          <div style="width: 320px" class="stack">
+            <div class="panel" style="padding:12px">
+              <div class="row"><div class="price">₹${p.price.toLocaleString('en-IN')}</div><div>${p.category}</div></div>
+              <div class="row"><div>Seller</div><div><strong>${s.name}</strong> • ${sellerRatingStars(s.rating)}</div></div>
+              <div class="row"><button class="btn brand" onclick="openChat('${p.id}')">Message seller</button><button class="btn" onclick="negotiate('${p.id}')">Negotiate</button></div>
+              <button class="btn ghost" onclick="alert('Escrow checkout (placeholder)')">Pay via Escrow</button>
+              <div class="muted">Escrow & payment are placeholders. Integrate your blockchain/UPI hold.</div>
+            </div>
+            <div class="panel" style="padding:12px">
+              <div><strong>Rate this seller</strong></div>
+              <div class="stars" data-seller="${s.id}" onclick="rateSeller(event)">${starsHTML(s.rating)}</div>
+              <div class="muted">Your rating updates their trust score.</div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <strong>In‑app chat</strong>
+          <div class="chat">
+            <div class="chat-log" id="chat-${p.id}"></div>
+            <div class="chat-input">
+              <input id="msg-${p.id}" placeholder="Write a message or offer…" onkeydown="if(event.key==='Enter') send('${p.id}')" />
+              <button class="btn" onclick="send('${p.id}')">Send</button>
+              <button class="btn ghost" onclick="negotiate('${p.id}')">🤝 Bot</button>
+            </div>
+          </div>
+        </div>`;
+      $('#pBody').innerHTML = body;
+      openDialog('productDialog');
+      renderChat(id);
+      renderReco(id);
+    }
+
+    function openChat(id){ openProduct(id); setTimeout(()=>{ $(`#msg-${id}`).focus(); }, 50); }
+
+    function renderReco(id){
+      const p = db.products.find(x=>x.id===id);
+      const items = db.products.filter(x=> x.category===p.category && x.id!==id).slice(0,3);
+      const holder = $('#reco');
+      holder.innerHTML = items.map(x=>`<a class="chip" href="#" onclick="openProduct('${x.id}')">${x.title.slice(0,24)}…</a>`).join('') || '<span class="muted">No similar items yet.</span>'
+    }
+
+    function send(id){
+      const input = document.getElementById(`msg-${id}`);
+      const text = input.value.trim(); if(!text) return;
+      db.chats[id] = db.chats[id] || [];
+      db.chats[id].push({who:'me', text, ts: Date.now()});
+      // demo auto-reply
+      setTimeout(()=>{ db.chats[id].push({who:'them', text: 'Noted! Are you on campus today?', ts: Date.now()}); renderChat(id); save(); }, 500);
+      input.value=''; renderChat(id); save();
+    }
+
+    function renderChat(id){
+      const log = document.getElementById(`chat-${id}`); if(!log) return;
+      const msgs = (db.chats[id]||[]).slice(-100);
+      log.innerHTML = msgs.map(m=>`<div class="bubble ${m.who}">${escapeHTML(m.text)}<div class="muted" style="font-size:10px">${new Date(m.ts).toLocaleTimeString()}</div></div>`).join('');
+      log.scrollTop = log.scrollHeight;
+    }
+
+    // --------------------------- Negotiation Bot (Front‑end demo) ---------------------------
+    function negotiate(id){
+      const p = db.products.find(x=>x.id===id);
+      const chat = db.chats[id] = db.chats[id] || [];
+      const lastOffer = [...chat].reverse().find(m=>/₹|rs|offer|\d+/i.test(m.text));
+      const ask = p.price;
+      const minAccept = Math.floor(ask * 0.88); // seller's bottom line (demo)
+      let userOffer = lastOffer ? extractNumber(lastOffer.text) : null;
+      let botText = '';
+      if(userOffer==null){
+        const anchor = Math.floor(ask * 0.95);
+        botText = `Hi! Listing is ₹${ask}. If you make an offer around ₹${anchor}, the seller is likely to accept quickly.`;
+      } else if(userOffer < minAccept){
+        const counter = stepToward(userOffer, minAccept, 0.6);
+        botText = `That may be too low. A fair counter is ₹${counter}. Want me to submit this?`;
+      } else if(userOffer >= minAccept && userOffer < ask){
+        const counter = stepToward(userOffer, ask, 0.5);
+        botText = `Close! I can try ₹${counter} to settle fast. Should I propose it?`;
+      } else {
+        botText = `Great — your offer matches the ask. Proceed to escrow when ready.`;
+      }
+      chat.push({who:'them', text: botText, ts: Date.now()});
+      renderChat(id); save();
+    }
+
+    function extractNumber(t){ const m = t.replace(/[, ]/g,'').match(/(₹)?(\d{2,6})/); return m? +m[2] : null; }
+    function stepToward(a,b,ratio){ return Math.round(a + (b-a)*ratio); }
+
+    // --------------------------- Ratings ---------------------------
+    function sellerRatingStars(r){ return `${r.toFixed(1)}★`; }
+    function starsHTML(avg){
+      const full = Math.round(avg);
+      return Array.from({length:5}).map((_,i)=>`<div class="star ${i<full?'filled':''}"></div>`).join('');
+    }
+
+    function rateSeller(e){
+      const rect = e.currentTarget.getBoundingClientRect();
+      const x = e.clientX - rect.left; const index = Math.min(4, Math.max(0, Math.floor(x / (rect.width/5))));
+      const sellerId = e.currentTarget.getAttribute('data-seller');
+      db.ratings[sellerId] = db.ratings[sellerId] || [];
+      db.ratings[sellerId].push(index+1);
+      // update display (simple avg)
+      const s = db.sellers[sellerId];
+      const arr = db.ratings[sellerId];
+      s.rating = (arr.reduce((a,b)=>a+b,0)/arr.length).toFixed(1);
+      save();
+      alert(`Thanks! You rated ${index+1}★`);
+      renderProducts();
+    }
+
+     </script>
+</body>
+</html>
